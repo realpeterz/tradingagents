@@ -63,6 +63,7 @@ def _make_pm_state(past_context=""):
     return {
         "company_of_interest": "NVDA",
         "past_context": past_context,
+        "philosophy_context": "",
         "risk_debate_state": {
             "history": "Risk debate history.",
             "aggressive_history": "",
@@ -683,6 +684,16 @@ class TestPortfolioManagerInjection:
         propagator = Propagator()
         state = propagator.create_initial_state("NVDA", "2026-01-10")
         assert state["past_context"] == ""
+        assert state["philosophy_context"] == ""
+
+    def test_philosophy_context_in_initial_state(self):
+        propagator = Propagator()
+        state = propagator.create_initial_state(
+            "NVDA",
+            "2026-01-10",
+            philosophy_context="Sizing over accuracy.",
+        )
+        assert state["philosophy_context"] == "Sizing over accuracy."
 
     # PM prompt
 
@@ -703,6 +714,23 @@ class TestPortfolioManagerInjection:
         state = _make_pm_state(past_context="")
         pm_node(state)
         assert "Lessons from prior decisions" not in captured["prompt"]
+
+    def test_pm_prompt_includes_philosophy_context(self):
+        captured = {}
+        llm = _structured_pm_llm(captured)
+        pm_node = create_portfolio_manager(llm)
+        state = _make_pm_state()
+        state["philosophy_context"] = "Sizing over accuracy."
+        pm_node(state)
+        assert "Standing investment philosophy" in captured["prompt"]
+        assert "Sizing over accuracy." in captured["prompt"]
+
+    def test_pm_no_philosophy_context_no_section(self):
+        captured = {}
+        llm = _structured_pm_llm(captured)
+        pm_node = create_portfolio_manager(llm)
+        pm_node(_make_pm_state())
+        assert "Standing investment philosophy" not in captured["prompt"]
 
     def test_pm_returns_rendered_markdown_with_rating(self):
         """The structured PortfolioDecision is rendered to markdown that
