@@ -40,6 +40,7 @@ include = ["tradingagents*", "cli*"]
 
 [tool.setuptools.package-data]
 cli = ["static/*"]
+tradingagents = ["context/**/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

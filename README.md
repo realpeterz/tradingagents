@@ -235,6 +235,12 @@ The decision log is always on. Each completed run appends its decision to `~/.tr
 
 Override the path with `TRADINGAGENTS_MEMORY_LOG_PATH`.
 
+### Investment philosophy context
+
+TradingAgents also injects evergreen investment principles into the Portfolio Manager prompt. By default it loads the bundled Stan Druckenmiller distilled philosophy at `tradingagents/context/investment_philosophies/stan_druckenmiller.md`, keeping this standing framework separate from the outcome-based decision log.
+
+Override or add philosophy files with `TRADINGAGENTS_INVESTMENT_PHILOSOPHY_PATHS`. Use your platform path separator to provide multiple files.
+
 ### Checkpoint resume
 
 Checkpoint resume is opt-in via `--checkpoint`. When enabled, LangGraph saves state after each node so a crashed or interrupted run resumes from the last successful step instead of starting over. On a resume run you will see `Resuming from step N for <TICKER> on <date>` in the logs; on a new run you will see `Starting fresh`. Checkpoints are cleared automatically on successful completion.

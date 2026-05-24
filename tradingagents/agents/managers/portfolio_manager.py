@@ -38,6 +38,12 @@ def create_portfolio_manager(llm):
             if past_context
             else ""
         )
+        philosophy_context = state.get("philosophy_context", "")
+        philosophy_line = (
+            f"- Standing investment philosophy to apply as a decision framework:\n{philosophy_context}\n"
+            if philosophy_context
+            else ""
+        )
 
         prompt = f"""As the Portfolio Manager, synthesize the risk analysts' debate and deliver the final trading decision.
 
@@ -56,6 +62,7 @@ def create_portfolio_manager(llm):
 - Research Manager's investment plan: **{research_plan}**
 - Trader's transaction proposal: **{trader_plan}**
 {lessons_line}
+{philosophy_line}
 **Risk Analysts Debate History:**
 {history}
 
