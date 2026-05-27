@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingAgents — Engineer's Field Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf8e;
+      --yellow: #f5c842;
+      --red: #f76f6f;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --code-bg: #131620;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    header h1 { font-size: 1.9rem; font-weight: 700; color: #fff; }
+    header p { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-left: 0.6rem;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-blue  { background: #1e3a6e; color: var(--accent); }
+    .badge-green { background: #0d3d2b; color: var(--green); }
+    .badge-yellow{ background: #3d320d; color: var(--yellow); }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1rem; font-weight: 600; color: var(--accent); margin: 1.4rem 0 0.5rem; }
+    p { margin-bottom: 0.85rem; color: var(--text); }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 0.85rem; }
+    li { margin-bottom: 0.35rem; }
+    strong { color: #fff; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 0.82em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.4em;
+      border-radius: 4px;
+      color: #c9d1e0;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.1rem;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: #c9d1e0;
+    }
+    pre .cm { color: #5c6b8a; }
+    pre .kw { color: #c792ea; }
+    pre .st { color: #c3e88d; }
+    pre .nm { color: #82aaff; }
+    pre .op { color: #89ddff; }
+    pre .val { color: #f78c6c; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .card h3 { margin-top: 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.1rem;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.55rem 0.9rem;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: #151a2e;
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .callout.warn { border-color: var(--yellow); background: #1e1900; }
+    .callout.good { border-color: var(--green); background: #0a1f17; }
+    .callout p { margin: 0; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1rem; }
+    .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+    .tag-yes  { color: var(--green); font-weight: 600; }
+    .tag-no   { color: var(--red);   font-weight: 600; }
+    .tag-part { color: var(--yellow);font-weight: 600; }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>TradingAgents <span class="badge badge-blue">v0.2.5</span></h1>
+    <p>Engineer's field guide &mdash; what it is, how to run it, what it's actually good for</p>
+  </header>
+
+  <!-- ── WHAT IT IS ─────────────────────────────────────────── -->
+  <h2>What it is</h2>
+  <p>
+    A <strong>multi-agent LLM research pipeline</strong> that simulates a trading firm.
+    Multiple specialised AI agents — analysts, researchers, traders, risk managers — collaborate
+    to produce a structured BUY / SELL / HOLD recommendation for any stock or crypto ticker.
+    It is a <em>research acceleration tool</em>, not an automated trading bot.
+  </p>
+
+  <h3>Agent pipeline</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Stage</th><th>Agents</th><th>What they produce</th></tr></thead>
+      <tbody>
+        <tr><td><strong>I. Analyst Team</strong></td><td>Fundamentals, Technical (Market), Sentiment, News</td><td>Four independent reports from real market data</td></tr>
+        <tr><td><strong>II. Research Team</strong></td><td>Bull Researcher, Bear Researcher, Research Manager</td><td>Structured debate; judge decision</td></tr>
+        <tr><td><strong>III. Trader</strong></td><td>Trader</td><td>Synthesised investment plan</td></tr>
+        <tr><td><strong>IV. Risk Management</strong></td><td>Aggressive, Neutral, Conservative analysts</td><td>Risk-adjusted debate</td></tr>
+        <tr><td><strong>V. Portfolio Manager</strong></td><td>Portfolio Manager</td><td>Final trade signal</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── SETUP ──────────────────────────────────────────────── -->
+  <h2>Getting started</h2>
+  <pre><span class="cm"># 1. Install</span>
+pip install .
+
+<span class="cm"># 2. Configure credentials</span>
+cp .env.example .env
+<span class="cm"># Edit .env — add at least one LLM provider key</span>
+
+<span class="cm"># 3. Run interactive CLI</span>
+tradingagents</pre>
+
+  <p>The CLI guides you through 8 steps: ticker → date → language → analysts → research depth → LLM provider → models → thinking level. Reports are auto-saved to <code>~/.tradingagents/logs/&lt;TICKER&gt;/&lt;DATE&gt;/</code>.</p>
+
+  <div class="callout good">
+    <p><strong>Out of the box:</strong> the interactive CLI is a polished product. No code needed for single-stock analysis — just set an API key and run <code>tradingagents</code>.</p>
+  </div>
+
+  <!-- ── LLM CONFIG ─────────────────────────────────────────── -->
+  <h2>LLM configuration</h2>
+  <p>Every run uses two model roles:</p>
+  <table>
+    <thead><tr><th>Role</th><th>Config key</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quick thinker</strong></td><td><code>quick_think_llm</code></td><td>Fast agents — routing, data formatting</td></tr>
+      <tr><td><strong>Deep thinker</strong></td><td><code>deep_think_llm</code></td><td>Heavy reasoning — reports, debates, final decision</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Supported providers</h3>
+  <div class="pill-row">
+    <span class="pill">OpenAI</span>
+    <span class="pill">Anthropic</span>
+    <span class="pill">Google Gemini</span>
+    <span class="pill">DeepSeek</span>
+    <span class="pill">xAI Grok</span>
+    <span class="pill">Qwen</span>
+    <span class="pill">GLM</span>
+    <span class="pill">MiniMax</span>
+    <span class="pill">OpenRouter</span>
+    <span class="pill">Ollama (local)</span>
+    <span class="pill">Azure OpenAI</span>
+  </div>
+
+  <h3>DeepSeek V4 Flash setup</h3>
+  <pre><span class="cm"># .env</span>
+DEEPSEEK_API_KEY=<span class="st">your_key_here</span>
+TRADINGAGENTS_LLM_PROVIDER=<span class="st">deepseek</span>
+TRADINGAGENTS_QUICK_THINK_LLM=<span class="st">deepseek-v4-flash</span>
+TRADINGAGENTS_DEEP_THINK_LLM=<span class="st">deepseek-v4-flash</span>   <span class="cm"># or deepseek-v4-pro</span></pre>
+
+  <pre><span class="cm"># Python API</span>
+<span class="kw">from</span> tradingagents.graph.trading_graph <span class="kw">import</span> TradingAgentsGraph
+<span class="kw">from</span> tradingagents.default_config <span class="kw">import</span> DEFAULT_CONFIG
+
+config = DEFAULT_CONFIG.copy()
+config[<span class="st">"llm_provider"</span>]    = <span class="st">"deepseek"</span>
+config[<span class="st">"quick_think_llm"</span>] = <span class="st">"deepseek-v4-flash"</span>
+config[<span class="st">"deep_think_llm"</span>]  = <span class="st">"deepseek-v4-flash"</span>   <span class="cm"># or deepseek-v4-pro</span>
+
+ta = TradingAgentsGraph(config=config)
+_, decision = ta.propagate(<span class="st">"NVDA"</span>, <span class="st">"2024-05-10"</span>)
+<span class="nm">print</span>(decision)</pre>
+
+  <div class="callout">
+    <p><strong>Model pairing tip:</strong> use <code>deepseek-v4-flash</code> for both roles to minimise cost; pair with <code>deepseek-v4-pro</code> for deep thinker when you want higher-quality reasoning on the debate and risk stages.</p>
+  </div>
+
+  <!-- ── WHAT IT'S GOOD FOR ─────────────────────────────────── -->
+  <h2>What it's actually good for</h2>
+
+  <div class="callout good">
+    <p><strong>Primary use case: forward-looking decisions.</strong> Run it on today's date to get structured research before deciding whether to buy, hold, or sell. The CLI defaults the analysis date to today.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>✓ It does well</h3>
+      <ul>
+        <li>Synthesise news + sentiment + technicals + fundamentals in minutes</li>
+        <li>Force bull <em>and</em> bear cases on any position you're considering</li>
+        <li>Surface risks you hadn't thought of via the debate transcript</li>
+        <li>Screen a watchlist quickly — run across many tickers, filter for consensus signals</li>
+        <li>Generate a structured investment memo you'd otherwise write yourself</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>✗ It doesn't do</h3>
+      <ul>
+        <li>Predict the future (nobody can)</li>
+        <li>Execute trades automatically</li>
+        <li>Backtest mechanical strategies (DCA vs lump-sum, etc.)</li>
+        <li>Manage a portfolio</li>
+        <li>Self-validate — its signal quality is unproven until you measure it</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>What historical dates are for</h3>
+  <p>
+    Running on a past date isn't "you missed it" — it's for <strong>validating the AI's signal quality</strong>.
+    Did its BUY on a given date actually beat the market over the next 5 days? The
+    <code>reflect_and_remember()</code> method tracks this. Build up enough historical runs and you'll know
+    whether the system's analysis is worth trusting before putting real money behind it.
+  </p>
+
+  <!-- ── HIGH-LEVERAGE USES ──────────────────────────────────── -->
+  <h2>High-leverage uses (for a senior engineer)</h2>
+
+  <h3>1. Daily watchlist screen</h3>
+  <pre><span class="kw">for</span> ticker <span class="kw">in</span> [<span class="st">"NVDA"</span>, <span class="st">"MSFT"</span>, <span class="st">"META"</span>, <span class="st">"AMZN"</span>]:
+    _, decision = ta.propagate(ticker, <span class="st">"2024-05-10"</span>)
+    signals[ticker] = decision   <span class="cm"># filter by conviction; ignore weak HOLDs</span></pre>
+
+  <h3>2. Signal quality backtesting (AI-specific)</h3>
+  <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+results = []
+<span class="kw">for</span> date <span class="kw">in</span> pd.date_range(<span class="st">"2024-01-01"</span>, <span class="st">"2024-06-01"</span>, freq=<span class="st">"2W"</span>):
+    _, decision = ta.propagate(<span class="st">"AAPL"</span>, date.strftime(<span class="st">"%Y-%m-%d"</span>))
+    results.append({<span class="st">"date"</span>: date, <span class="st">"decision"</span>: decision})
+<span class="cm"># Then compare against actual price outcomes to measure hit rate</span></pre>
+
+  <h3>3. Combined: AI filter on top of mechanical strategy</h3>
+  <pre><span class="cm"># DCA every week — but only when AI signal is BUY or HOLD</span>
+<span class="kw">for</span> week <span class="kw">in</span> weekly_dates:
+    _, decision = ta.propagate(<span class="st">"SPY"</span>, week)
+    <span class="kw">if</span> <span class="st">"SELL"</span> <span class="kw">not in</span> decision.upper():
+        execute_dca_buy(week)</pre>
+
+  <h3>4. Mechanical strategy backtesting (not TradingAgents)</h3>
+  <p>For pure mechanical strategies like DCA vs lump-sum, use <strong>pandas + yfinance</strong> directly — <code>backtrader</code> is also installed as a dependency and handles position sizing, commissions, and slippage for more complex strategies.</p>
+
+  <!-- ── PRACTICAL SEQUENCE ──────────────────────────────────── -->
+  <h2>Recommended starting sequence</h2>
+  <ol>
+    <li>Set one API key in <code>.env</code>, run <code>tradingagents</code> interactively on a stock you know well</li>
+    <li>Read every section of the output — not just the final signal; the debate transcripts are the value</li>
+    <li>Run the same ticker on 5–6 historical dates; check what actually happened next — build intuition for accuracy</li>
+    <li>Write a 40-line screening script to run your watchlist every week</li>
+    <li>Only act on signals after you have enough historical runs to assess the hit rate</li>
+  </ol>
+
+  <div class="callout warn">
+    <p><strong>Important:</strong> the agents produce fluent, confident reasoning regardless of whether the signal is correct. Treat it as a structured research brief, not an oracle. Validate before trusting it with real capital.</p>
+  </div>
+
+  <!-- ── KEY FILES ──────────────────────────────────────────── -->
+  <h2>Key files reference</h2>
+  <table>
+    <thead><tr><th>File</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>tradingagents/graph/trading_graph.py</code></td><td>Main entry point — <code>TradingAgentsGraph</code>, <code>propagate()</code>, <code>reflect_and_remember()</code></td></tr>
+      <tr><td><code>tradingagents/default_config.py</code></td><td>All config keys with defaults; reads <code>TRADINGAGENTS_*</code> env vars automatically</td></tr>
+      <tr><td><code>tradingagents/llm_clients/model_catalog.py</code></td><td>Full list of supported models per provider</td></tr>
+      <tr><td><code>tradingagents/llm_clients/factory.py</code></td><td>LLM client factory — how providers map to clients</td></tr>
+      <tr><td><code>cli/main.py</code></td><td>Interactive CLI with Rich UI; <code>tradingagents analyze</code> entry point</td></tr>
+      <tr><td><code>main.py</code></td><td>Minimal Python API quick-start example</td></tr>
+      <tr><td><code>.env.example</code></td><td>Template for all API keys and env-var overrides</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ── ENV VARS ───────────────────────────────────────────── -->
+  <h2>Key environment variables</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>TRADINGAGENTS_LLM_PROVIDER</code></td><td><code>openai</code></td><td>Provider name: openai, anthropic, deepseek, google, xai, qwen, glm, minimax, ollama</td></tr>
+      <tr><td><code>TRADINGAGENTS_DEEP_THINK_LLM</code></td><td><code>gpt-5.4</code></td><td>Model for analyst reports, debates, final decision</td></tr>
+      <tr><td><code>TRADINGAGENTS_QUICK_THINK_LLM</code></td><td><code>gpt-5.4-mini</code></td><td>Model for routing and fast tasks</td></tr>
+      <tr><td><code>TRADINGAGENTS_MAX_DEBATE_ROUNDS</code></td><td><code>1</code></td><td>Increase for deeper research; each round adds cost and time</td></tr>
+      <tr><td><code>TRADINGAGENTS_MAX_RISK_ROUNDS</code></td><td><code>1</code></td><td>Risk management debate depth</td></tr>
+      <tr><td><code>TRADINGAGENTS_CHECKPOINT_ENABLED</code></td><td><code>false</code></td><td>Set true to resume interrupted runs</td></tr>
+      <tr><td><code>TRADINGAGENTS_OUTPUT_LANGUAGE</code></td><td><code>English</code></td><td>Language for analyst reports and final decision</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Generated from session exploration &mdash; TradingAgents v0.2.5 &mdash; May 2026</p>
+  </footer>
+
+</div>
+</body>
+</html>
