@@ -20,7 +20,7 @@ import traceback
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yfinance as yf
 
@@ -365,7 +365,8 @@ def get_latest_trade_date() -> str:
     hist = yf.Ticker("SPY").history(period="14d")
     if hist.empty:
         return datetime.now().strftime("%Y-%m-%d")
-    return hist.index[-1].strftime("%Y-%m-%d")
+    latest_trade_date = cast(datetime, hist.index[-1])
+    return latest_trade_date.strftime("%Y-%m-%d")
 
 
 def fmt_money(x: float | None) -> str:
